@@ -30,6 +30,14 @@ if [ "${RESTART_UHTTPD:-0}" = 1 ]; then
 	/etc/init.d/uhttpd restart >/dev/null 2>&1 || true
 fi
 
+# --- 1b. Обновления панели — с нашего форка, а не с оригинала --------------
+ZM_DIR=/opt/zapret-manager-luci
+if [ -d "$ZM_DIR" ]; then
+	for f in $(grep -rl 'StressOzz/Zapret-Manager' "$ZM_DIR" 2>/dev/null); do
+		sed -i 's#StressOzz/Zapret-Manager#moseszz007/Zapret-Manager#g' "$f"
+	done
+fi
+
 # --- 2. Koka-оформление LuCI ---------------------------------------------
 [ -f "$DIR/luci/zapret-koka.css" ] || {
 	echo "Koka: не найден luci/zapret-koka.css" >&2
