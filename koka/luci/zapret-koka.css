@@ -45,6 +45,16 @@
 	margin-bottom: 12px !important;
 }
 
+.zm-card > h3::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--a, #7aa2ff);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--a, #7aa2ff) 18%, transparent);
+}
+
 .zm-row {
 	font-size: 13.5px !important;
 }
