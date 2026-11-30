@@ -1,30 +1,56 @@
 #!/bin/sh
-# Koka overlay for Zapret Manager.
-# 1) strips the standalone web panel (uhttpd zmweb + /www/zm web app);
-# 2) installs the Koka LuCI views and styles over the upstream ones.
+# Koka-слой для Zapret Manager.
+#
+# Делает две вещи:
+#   1) полностью убирает отдельную веб-панель (uhttpd.zmweb на :7788,
+#      /www/zm-webui.html, /www/zm/app.js, /www/zm/app.css);
+#   2) подключает Koka-оформление LuCI-страниц (koka.css + @import).
+#
+# Скрипт идемпотентен: его можно запускать повторно после обновления
+# Zapret Manager — он вернёт всё в нужное состояние.
 set -e
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
+DEST=/www/luci-static/resources/view/zapret-manager
 
-# --- 1. Standalone web UI: off and gone ---
+# --- 1. Отдельная веб-панель: выключаем и удаляем -------------------------
 if uci -q get uhttpd.zmweb >/dev/null 2>&1; then
 	uci -q delete uhttpd.zmweb
 	uci -q commit uhttpd
+	RESTART_UHTTPD=1
 fi
-rm -f /www/zm-webui.html
-rm -f /www/zm/app.js /www/zm/app.css
-rm -rf /www/zm-webui
 
-# --- 2. Koka LuCI layer ---
-V=/www/luci-static/resources/view/zapret-manager
-[ -d "$DIR/luci/view/zapret-manager" ] || { echo "Koka: luci view not found" >&2; exit 1; }
-mkdir -p "$V"
-cp -a "$DIR/luci/view/zapret-manager/." "$V/"
-[ -f "$DIR/luci/style.css" ] && cp -f "$DIR/luci/style.css" "$V/style.css"
+rm -f /www/zm-webui.html
+rm -rf /www/zm-webui
+rm -f /www/zm/app.js /www/zm/app.css
+
+# Сохраняем /www/zm/look.json и theme.txt — их читают LuCI-страницы.
+
+if [ "${RESTART_UHTTPD:-0}" = 1 ]; then
+	/etc/init.d/uhttpd restart >/dev/null 2>&1 || true
+fi
+
+# --- 2. Koka-оформление LuCI ---------------------------------------------
+[ -f "$DIR/luci/zapret-koka.css" ] || {
+	echo "Koka: не найден luci/zapret-koka.css" >&2
+	exit 1
+}
+
+mkdir -p "$DEST"
+cp -f "$DIR/luci/zapret-koka.css" "$DEST/koka.css"
+
+# style.css менеджера подключается как обычный stylesheet, поэтому
+# @import в его начале — самый надёжный способ добавить наш слой.
+if ! grep -q 'koka\.css' "$DEST/style.css"; then
+	if printf '@import url("koka.css");\n' | cat - "$DEST/style.css" > "$DEST/style.css.koka.tmp"; then
+		mv -f "$DEST/style.css.koka.tmp" "$DEST/style.css"
+	else
+		rm -f "$DEST/style.css.koka.tmp"
+		echo "Koka: не удалось подключить koka.css к style.css" >&2
+	fi
+fi
 
 rm -f /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache
-[ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd reload >/dev/null 2>&1 || true
-[ -x /etc/init.d/uhttpd ] && /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
 
-echo "Koka: Zapret Manager LuCI layer applied, web panel removed."
+echo "Koka: Zapret Manager переведён в LuCI-режим, веб-панель удалена."
