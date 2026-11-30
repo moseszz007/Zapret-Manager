@@ -78,6 +78,96 @@
 	gap: 16px !important;
 }
 
+/* ==== Дашборд одной большой карточкой ==== */
+#view .zm-wrap.koka-zm-big {
+	gap: 0 !important;
+	padding: 16px 18px !important;
+	border: 1px solid color-mix(in srgb, var(--S, #26344b) 55%, transparent) !important;
+	border-radius: 18px !important;
+	background: var(--background-color-medium, #1c2128) !important;
+	box-shadow: 0 12px 30px rgba(2, 8, 23, .14) !important;
+}
+
+#view .koka-zm-big .koka-zm-head {
+	margin: 0 !important;
+	padding: 0 0 12px !important;
+	border: 0 !important;
+	border-bottom: 1px solid color-mix(in srgb, var(--S, #26344b) 45%, transparent) !important;
+	border-radius: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
+}
+
+#view .koka-zm-big .koka-zm-block {
+	margin: 10px 0 0 !important;
+	padding: 10px 0 0 !important;
+	border-top: 1px solid color-mix(in srgb, var(--S, #26344b) 38%, transparent) !important;
+}
+
+#view .koka-zm-big .koka-zm-block-first {
+	margin-top: 12px !important;
+	padding-top: 0 !important;
+	border-top: 0 !important;
+}
+
+#view .koka-zm-big .zm-ev-list {
+	max-height: 118px;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(#000 78%, transparent);
+	mask-image: linear-gradient(#000 78%, transparent);
+}
+
+#view .koka-zm-big .zm-card {
+	padding: 0 !important;
+	margin: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+#view .koka-zm-big .zm-card:hover {
+	box-shadow: none !important;
+}
+
+#view .koka-zm-big .zm-card h3 {
+	margin-bottom: 8px !important;
+	font-size: 13.5px !important;
+}
+
+#view .koka-zm-big .zm-row {
+	margin: 4px 0 !important;
+	font-size: 12.8px !important;
+}
+
+#view .koka-zm-big .zm-ev {
+	margin: 3px 0 !important;
+	font-size: 12.2px !important;
+}
+
+#view .koka-zm-big .zm-ev-time {
+	font-size: 11px !important;
+}
+
+#view .koka-zm-big .zm-actions {
+	margin-top: 10px !important;
+	padding-top: 0 !important;
+}
+
+#view .koka-zm-big .zm-actions .cbi-button {
+	height: 32px;
+}
+
+#view .koka-zm-big .zm-cards {
+	gap: 18px !important;
+}
+
+@media (max-width: 720px) {
+	#view .zm-wrap.koka-zm-big {
+		padding: 14px !important;
+	}
+}
+
 @media (max-width: 720px) {
 	.zm-card {
 		padding: 14px !important;
