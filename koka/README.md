@@ -1,23 +1,54 @@
-# Koka layer for Zapret Manager
+# Zapret Manager — Koka edition
 
-Форк [StressOzz/Zapret-Manager](https://github.com/StressOzz/Zapret-Manager) под тему Koka.
+Форк [StressOzz/Zapret-Manager](https://github.com/StressOzz/Zapret-Manager) под тему
+[Koka](https://github.com/moseszz007/luci-theme-koka).
 
-## Что меняем
+## Что изменено
 
-- Убираем отдельную веб-панель вне LuCI: `uhttpd.zmweb`, `/www/zm-webui.html`, `/www/zm/app.js`, `/www/zm/app.css`.
-- Ставим свои LuCI-экраны в `/www/luci-static/resources/view/zapret-manager/` — карточки по категориям в стиле Koka.
-
-## Как устроено
-
-`main` — upstream + каталог `koka/`. Файлы upstream не правим, поэтому его обновления
-не конфликтуют с нашими изменениями. Синхронизация — GitHub Actions
-(`.github/workflows/sync-upstream.yml`): раз в сутки мержит `StressOzz/main` в наш `main`.
+1. **Только LuCI.** Отдельная веб-панель выключена и удалена: `uhttpd.zmweb` на порту
+   `7788`, `/www/zm-webui.html`, `/www/zm/app.js`, `/www/zm/app.css`. Ссылка «Web UI ↗»
+   больше не появляется.
+2. **Оформление Koka.** Категории Zapret Manager показываются карточками
+   (`Обзор`, `Обход блокировок`, `Сеть и DNS`, `Система`, `Инструменты`, `Помощь`)
+   вместо строки вкладок; внутри — карточки Koka. Стили лежат в
+   `koka/luci/zapret-koka.css`.
+3. **Обновления оригинала.** Файлы upstream не правятся: всё наше — в каталоге
+   `koka/`. GitHub Actions (`.github/workflows/sync-upstream.yml`) раз в сутки
+   мержит `StressOzz/main` в наш `main`, поэтому обновления приходят без
+   конфликтов с нашими изменениями.
 
 ## Установка
 
-1. Установить Zapret Manager штатным скриптом upstream.
-2. Наложить слой Koka:
+1. Поставить Zapret Manager штатным установщиком upstream.
+2. Наложить Koka-слой:
 
 ```sh
 sh /root/Zapret-Manager/koka/apply.sh
 ```
+
+Скрипт идемпотентен. После обновления Zapret Manager (если он перезаписал
+`style.css`) достаточно запустить `apply.sh` ещё раз.
+
+## Структура
+
+```
+koka/
+  apply.sh              установка слоя на роутер
+  luci/zapret-koka.css  оформление LuCI-страниц под Koka
+.github/workflows/
+  sync-upstream.yml     ежедневный merge upstream → наш main
+```
+
+## Обновление форка
+
+- Автоматически: workflow `sync-upstream` (04:00 UTC, вручную — `workflow_dispatch`).
+- Вручную:
+
+```sh
+git remote add upstream https://github.com/StressOzz/Zapret-Manager.git
+git fetch upstream main
+git merge --no-edit upstream/main
+git push origin main
+```
+
+Конфликтов не будет, пока upstream не создаст собственный каталог `koka/`.
