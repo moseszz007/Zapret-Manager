@@ -1,0 +1,76 @@
+/* Koka-оформление для Zapret Manager (только LuCI).
+ *
+ * Файл кладётся рядом со style.css менеджера и подключается из него
+ * строкой @import в начале (см. apply.sh). Правил немного: палитру
+ * менеджер берёт из переменных темы, здесь — форма и ритм Koka.
+ */
+
+.zm-wrap {
+	max-width: 100% !important;
+	gap: 18px !important;
+}
+
+.zm-header {
+	margin-bottom: 2px !important;
+}
+
+.zm-header h2 {
+	font-size: 20px !important;
+	letter-spacing: -.01em;
+}
+
+.zm-header-by {
+	opacity: .5 !important;
+}
+
+/* Встроенная веб-панель отключена. */
+.zm-webui-link {
+	display: none !important;
+}
+
+.zm-card {
+	padding: 16px 18px !important;
+	border-radius: 16px !important;
+	border: 1px solid color-mix(in srgb, var(--S, #26344b) 55%, transparent) !important;
+	background: var(--background-color-medium, #1c2128) !important;
+	box-shadow: 0 10px 26px rgba(2, 8, 23, .12) !important;
+}
+
+.zm-card:hover {
+	box-shadow: 0 12px 30px rgba(2, 8, 23, .18) !important;
+}
+
+.zm-card h3 {
+	font-size: 15px !important;
+	margin-bottom: 12px !important;
+}
+
+.zm-row {
+	font-size: 13.5px !important;
+}
+
+.zm-row .zm-label {
+	opacity: .62 !important;
+}
+
+.zm-badge,
+.zm-chip,
+.zm-pill {
+	border-radius: 999px !important;
+}
+
+.zm-card .zm-small,
+.zm-card .zm-note {
+	font-size: 12px !important;
+}
+
+.zm-cards {
+	gap: 16px !important;
+}
+
+@media (max-width: 720px) {
+	.zm-card {
+		padding: 14px !important;
+		border-radius: 14px !important;
+	}
+}
