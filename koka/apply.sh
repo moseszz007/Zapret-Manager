@@ -48,6 +48,12 @@ if ! grep -q 'koka\.css' "$DEST/style.css"; then
 		rm -f "$DEST/style.css.koka.tmp"
 		echo "Koka: не удалось подключить koka.css к style.css" >&2
 	fi
+
+	# Сбрасываем кэш CSS менеджера: он подставляет ?v=<первая строка build.txt>.
+	BT=/www/luci-static/resources/zapret-manager/build.txt
+	if [ -f "$BT" ]; then
+		{ date +%s; tail -n +2 "$BT"; } > "$BT.koka.tmp" && mv -f "$BT.koka.tmp" "$BT"
+	fi
 fi
 
 rm -f /tmp/luci-indexcache.*
