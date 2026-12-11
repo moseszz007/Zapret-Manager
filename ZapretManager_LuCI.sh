@@ -1,6 +1,6 @@
 #!/bin/sh
 read -r _ _ ZM_NEW_VER <<'ZM_VERSION_EOF'
-# Version: 5.106
+# Version: 5.109
 ZM_VERSION_EOF
 set -e
 
@@ -6582,14 +6582,12 @@ stl_present() { local p; p="$(command -v steer 2>/dev/null)" && [ -x "$p" ]; }
 stl_version() { steer --version 2>/dev/null | awk 'NR == 1 { for (i = 1; i <= NF; i++) if ($i ~ /^[vV]?[0-9]+(\.[0-9]+)+/) { print $i; exit } }'; }
 stl_v2() { _stl_ver_ok "$(stl_version)"; }
 _stl_mod_x() {
-	local d="$STL_PLUG/$1" b s
+	local d="$STL_PLUG/$1" b
 	[ -x "$STL_SBIN/steer-$1" ] && return 0
-	if [ -s "$d/plugin.json" ]; then
-		s="$(_stl_t 15 steer plugin status "$1" --json 2>/dev/null)"
-		if printf '%s' "$s" | grep -q '"state"[[:space:]]*:[[:space:]]*"enabled"'; then return 0; fi
-		if printf '%s' "$s" | grep -q '"state"[[:space:]]*:'; then return 1; fi
-		return 0
-	fi
+	# Как в 5.105: наличия plugin.json достаточно. Проверка состояния через
+	# «steer plugin status» с таймаутом 15 с спавнила ядро до 9 раз за каждый
+	# запрос статуса — отсюда тормоза страницы и пустой список серверов.
+	[ -s "$d/plugin.json" ] && return 0
 	[ -e "$d/MANIFEST" ] && return 0
 	for b in "$d/bin"/*; do [ -e "$b" ] && return 0; done
 	return 1
@@ -63098,7 +63096,6 @@ function z2StratCard(view) {
 			// Стратегии при смене полей не читаем — разбор только по кнопке «Заменить».
 			var curBox = E('div', { 'class': 'zm-fs2-cur', 'style': 'display:none' });
 			var ulBox = E('div', {});
-			var wsBox = E('div', { 'style': 'margin:0 0 8px' });
 			var applyB = E('button', { 'class': 'cbi-button cbi-button-action', 'click': function() { apply(); } }, 'Заменить');
 			var checkB = E('button', { 'class': 'cbi-button', 'click': function() { runCheck(); } }, 'Проверить');
 			var note = E('p', { 'class': 'zm-hint zm-fs2-note', 'style': 'margin:8px 0 0' });
@@ -63133,34 +63130,6 @@ function z2StratCard(view) {
 					'применится вместе с заменой: list hostlist «list_hosts_user» только в Domain_TLS, в других блоках его не будет',
 					function() { if (!busy) { ulOn = !ulOn; drawUl(); refreshB(); } }, busy));
 			}
-
-			// Мастер-выключатель профиля YouTube WS. Меняет только GooglevideoWS:
-			// остальные стратегии не трогаются, выбранный режим остаётся в конфиге.
-			function drawWs() {
-				wsBox.innerHTML = '';
-				var on = cur.ws_on !== false;
-				wsBox.appendChild(zm.swRow(on, 'Профиль YouTube WS',
-					'GooglevideoWS для googlevideo.com: wssize + disorder. Выключение не трогает остальные стратегии и переживает «Заменить».',
-					function() { wsFlip(!on); }, busy));
-			}
-
-			function wsFlip(on) {
-				if (busy) return;
-				lock(true);
-				say(on ? 'Включаем YouTube WS…' : 'Выключаем YouTube WS…');
-				zm.wsToggle(on ? '1' : '0').then(function(res) {
-					if (!res || res.error) { lock(false); say((res && res.error) || 'Роутер не ответил', true); drawWs(); return; }
-					cur.ws_on = !!res.on;
-					lock(false);
-					drawCur();
-					say('');
-					zm.toast(on
-						? (res.live === false ? 'YouTube WS включён, но в nfqws2 профиль не виден — смотрите журнал' : 'YouTube WS включён')
-						: 'YouTube WS выключен',
-						(on && res.live === false) ? 'warning' : 'info');
-				}).catch(function(e) { lock(false); say(why(e), true); drawWs(); });
-			}
-
 
 			function say(t, bad) {
 				note.textContent = t || "";
@@ -63230,7 +63199,6 @@ function z2StratCard(view) {
 				tcpWrap.style.opacity = dim;
 				udpWrap.style.opacity = dim;
 				drawUl();
-				drawWs();
 				refreshB();
 			}
 
@@ -63271,7 +63239,6 @@ function z2StratCard(view) {
 				}
 				if (cur.game) rows.push(["Фейк game", curFace(cur.game)]);
 				if (cur.discord) rows.push(["Фейк discord", curFace(cur.discord)]);
-				if (cur.ws_on === false) rows.push(["YouTube WS", "выключен мастер-выключателем"]);
 				else if (cur.ytws) rows.push(["YouTube WS", String(YT[cur.ytws] || cur.ytws).replace(/^включён:\s*/, "")]);
 				if (cur.blocks) rows.push(["Блоков в конфиге", String(cur.blocks)]);
 				// Конфиг подменили после установки — показываем, что ставилось, но не выдаём за текущее
@@ -63359,8 +63326,7 @@ function z2StratCard(view) {
 						name: c.name || '', live: !!c.live, first: res.now || '',
 						origin: c.origin || '', fp: c.fp || '', at: c.at || 0, was: c.was || '',
 						gf: c.gf || '', gf_tcp: c.gf_tcp || '', gf_udp: c.gf_udp || '',
-						game: c.game || '', discord: c.discord || '', ytws: c.ytws || '', ports_tcp: c.ports_tcp || '', ports_udp: c.ports_udp || '', blocks: c.blocks || '',
-						ws_on: res.ws_on !== false
+						game: c.game || '', discord: c.discord || '', ytws: c.ytws || '', ports_tcp: c.ports_tcp || '', ports_udp: c.ports_udp || '', blocks: c.blocks || ''
 					};
 					drawCur();
 					say('');
@@ -63417,7 +63383,7 @@ function z2StratCard(view) {
 					gf: res.gf || gfSel.value, gf_tcp: res.gf_tcp || gfTcp.value, gf_udp: res.gf_udp || gfUdp.value,
 					game: gameSel.value, discord: discSel.value, ytws: res.ytws || ytSel.value,
 					ports_tcp: res.ports_tcp || '', ports_udp: res.ports_udp || '',
-					blocks: res.installed != null ? res.installed : '', ws_on: cur.ws_on !== false
+					blocks: res.installed != null ? res.installed : ''
 				};
 				drawCur();
 				zm.toast(res.running === false
@@ -63516,7 +63482,6 @@ function z2StratCard(view) {
 					E('span', { 'class': 'zm-label' }, 'YouTube WS'),
 					ytSel
 				]),
-				wsBox,
 				ulBox,
 				E('div', { 'class': 'zm-actions' }, [ applyB, checkB ]),
 				note,
