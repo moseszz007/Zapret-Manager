@@ -7,8 +7,8 @@
 [![StressKVN](https://img.shields.io/badge/StressKVN-VPN_/_обход_белых_списков-3C3489?style=for-the-badge)](https://stresskvn.lol/)
 [![Telegram](https://img.shields.io/badge/Telegram-сообщество-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/stressozz_manager)
 
-[![Views](https://gitviews.com/repo/StressOzz/Zapret-Manager.svg?style=for-the-badge&label=Views&label-color=%23555&color=%2310B981&base=559060)](https://github.com/StressOzz/Zapret-Manager)
-[![Stars](https://img.shields.io/github/stars/StressOzz/Zapret-Manager?style=for-the-badge&color=38BDF8)](https://github.com/StressOzz/Zapret-Manager/stargazers)
+[![Views](https://gitviews.com/repo/moseszz007/Zapret-Manager.svg?style=for-the-badge&label=Views&label-color=%23555&color=%2310B981&base=559060)](https://github.com/moseszz007/Zapret-Manager)
+[![Stars](https://img.shields.io/github/stars/moseszz007/Zapret-Manager?style=for-the-badge&color=38BDF8)](https://github.com/moseszz007/Zapret-Manager/stargazers)
 
 </div>
 
@@ -390,7 +390,7 @@ ssh root@192.168.1.1
 Скопируйте эту строку, вставьте в окно SSH (в Windows-терминале — **правой кнопкой мыши** или `Ctrl+V`) и нажмите **Enter**:
 
 ```sh
-sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_LuCI.sh)
+sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_LuCI.sh)
 ```
 
 Установщик всё сделает сам и будет писать по-русски, что происходит. Зелёные галочки `✓` — шаг выполнен, жёлтые `!` — предупреждение (обычно не страшно, там написано, что делать).
@@ -401,7 +401,7 @@ sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/
 Если команда сразу заканчивается без вывода или пишет ошибку скачивания, у провайдера, скорее всего, не открывается `raw.githubusercontent.com`. Скачайте установщик через зеркало — это тот же файл:
 
 ```sh
-sh <(wget -qO - https://gh-proxy.org/https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_LuCI.sh)
+sh <(wget -qO - https://gh-proxy.org/https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_LuCI.sh)
 ```
 
 Не сработало — замените `gh-proxy.org` на `ghfast.top`, `gh.llkk.cc` или `ghproxy.net`. После установки панель сама переходит на зеркала, когда GitHub не отвечает (**Система → Доступ к GitHub**).
@@ -411,7 +411,7 @@ sh <(wget -qO - https://gh-proxy.org/https://raw.githubusercontent.com/StressOzz
 > [!TIP]
 > **Мало места на флеше?** Вместо этой команды запустите установщик с выбором — он покажет размер каждой страницы и спросит, где держать панель: на флеше или в оперативной памяти. Подробно, по шагам — в разделе [📦 Установка на роутере с нехваткой места](#-установка-на-роутере-с-нехваткой-места).
 > ```sh
-> sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_Select.sh)
+> sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_Select.sh)
 > ```
 
 *Зачем вообще SSH:* установщику нужно записать файлы в систему роутера и настроить службы — через браузер это сделать нельзя. Нужно это только один раз: обновления потом ставятся кнопкой в панели.
@@ -501,7 +501,7 @@ df -h /overlay /tmp
 **2. Вставьте команду и нажмите Enter:**
 
 ```sh
-sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_Select.sh)
+sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_Select.sh)
 ```
 
 Установщик скачает полную версию панели (не ответил GitHub — сам попробует зеркала), проверит, что файл скачался целиком, и посчитает размер каждой страницы. **На роутере пока ничего не меняется** — до самого конца можно нажать `q` и выйти.
@@ -583,10 +583,10 @@ sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/
 
 ```sh
 # обычный установщик — без меню, ставит все страницы
-sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_LuCI.sh) light
+sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_LuCI.sh) light
 
 # установщик с выбором — меню страниц будет, а на втором экране сразу отмечен нужный вариант
-sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_Select.sh) light
+sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_Select.sh) light
 ```
 
 | Слово | Что сделает установщик |
@@ -617,8 +617,8 @@ sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/
 
 | Сообщение или ситуация | Что делать |
 |---|---|
-| «Нужен терминал, чтобы выбрать страницы» | Установщик с выбором запущен не из обычного окна SSH. Запустите так: `wget -O /tmp/zm-select.sh https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_Select.sh && sh /tmp/zm-select.sh` |
-| Команда ничего не скачивает | У провайдера не открывается GitHub. Добавьте зеркало перед адресом: `sh <(wget -qO - https://gh-proxy.org/https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_Select.sh)` — полную панель установщик дальше скачает через зеркала сам |
+| «Нужен терминал, чтобы выбрать страницы» | Установщик с выбором запущен не из обычного окна SSH. Запустите так: `wget -O /tmp/zm-select.sh https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_Select.sh && sh /tmp/zm-select.sh` |
+| Команда ничего не скачивает | У провайдера не открывается GitHub. Добавьте зеркало перед адресом: `sh <(wget -qO - https://gh-proxy.org/https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_Select.sh)` — полную панель установщик дальше скачает через зеркала сам |
 | «Не удалось скачать установщик» | Нет интернета на роутере или не ответили ни GitHub, ни зеркала. Проверьте `ping -c 3 ya.ru` и запустите ещё раз |
 | «Панель в оперативную память не поставить: …» / вариант `[×]` | Причина — в сообщении. Мало памяти в `/tmp` — перезагрузите роутер или уберите страницы. `no_symlinks` — выполните `uci -q delete uhttpd.main.no_symlinks; uci -q delete uhttpd.zmweb.no_symlinks; uci commit uhttpd; /etc/init.d/uhttpd restart`. Нет `tar` или `gzip` — выберите `ram` или поставьте пакеты `tar` и `gzip` |
 | После перезагрузки пропала панель | Так работает режим `ram`. Запустите команду со словом `ram` — всё вернётся |
@@ -645,12 +645,12 @@ sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/
 | Команда | Что делает |
 |---|---|
 | **`zmw`** | Переустанавливает / обновляет эту панель (LuCI + Web UI) — та же команда установки без слова, только короче. Если GitHub не отвечает, качает через зеркала. |
-| **`zms`** | Запускает консольную версию [Zapret-Manager.sh](https://github.com/StressOzz/Zapret-Manager) прямо в терминале — удобно, когда браузер не нужен. |
+| **`zms`** | Запускает консольную версию [Zapret-Manager.sh](https://github.com/moseszz007/Zapret-Manager) прямо в терминале — удобно, когда браузер не нужен. |
 
 > [!NOTE]
-> Нужна только версия **для SSH**, без веб-панели? Описание — [**readme_ssh.md**](https://github.com/StressOzz/Zapret-Manager/blob/main/readme_ssh.md), установка:
+> Нужна только версия **для SSH**, без веб-панели? Описание — [**readme_ssh.md**](https://github.com/moseszz007/Zapret-Manager/blob/main/readme_ssh.md), установка:
 > ```
-> sh <(wget -qO - 'https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/Zapret-Manager.sh')
+> sh <(wget -qO - 'https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/Zapret-Manager.sh')
 > ```
 
 ---
@@ -2049,7 +2049,7 @@ uci show uhttpd.zmweb
 Вернуть панель — та же команда со словом `ram` (настройки и расписания вернутся):
 
 ```sh
-sh <(wget -qO - https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/ZapretManager_LuCI.sh) ram
+sh <(wget -qO - https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/ZapretManager_LuCI.sh) ram
 ```
 
 Чтобы панель переживала перезагрузки, выберите режим `light` или обычную установку — см. [Где держать панель](#где-держать-панель-flash-light-ram).

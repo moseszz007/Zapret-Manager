@@ -235,7 +235,7 @@ fi
 
 CONF="/etc/config/zapret"
 ZM_VERSION="@ZM_VERSION@"
-ZM_SCRIPT_URL="https://raw.githubusercontent.com/StressOzz/Zapret-Manager/refs/heads/main/ZapretManager_LuCI.sh"
+ZM_SCRIPT_URL="https://raw.githubusercontent.com/moseszz007/Zapret-Manager/refs/heads/main/ZapretManager_LuCI.sh"
 ZM_STATS_URL="http://89.191.225.101:8787"
 ZM_STATS_IDF="/etc/zapret-manager.id"
 ZM_STATS_MARK="/etc/zm.counter"
@@ -243,14 +243,14 @@ ZM_TERMS_FILE="/etc/zapret-manager.terms"
 ZM_TERMS_VER=2
 GH_RAW="https://raw.githubusercontent.com"
 GH_MAIN="https://github.com"
-MT_URL_ITDOG="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/MagiTrickle/configAD.yaml"
-MT_URL_IH1="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/MagiTrickle/config.yaml"
-MT_URL_IH2="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/MagiTrickle/configOLD.yaml"
-EXCLUDE_URL="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/zapret-hosts-user-exclude.txt"
-FLOWSEAL_ZIP="${GH_MAIN}/StressOzz/Zapret-Manager/raw/refs/heads/main/files/Flowseal_str.zip"
-FLOWSEAL_ZIP_ALT="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/Flowseal_str.zip"
+MT_URL_ITDOG="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/MagiTrickle/configAD.yaml"
+MT_URL_IH1="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/MagiTrickle/config.yaml"
+MT_URL_IH2="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/MagiTrickle/configOLD.yaml"
+EXCLUDE_URL="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/zapret-hosts-user-exclude.txt"
+FLOWSEAL_ZIP="${GH_MAIN}/moseszz007/Zapret-Manager/raw/refs/heads/main/files/Flowseal_str.zip"
+FLOWSEAL_ZIP_ALT="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/Flowseal_str.zip"
 FLOWSEAL_FAKE_RAW="${GH_MAIN}/Flowseal/zapret-discord-youtube/raw/refs/heads/main/bin"
-STR_URL="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/StrYoutube"
+STR_URL="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/StrYoutube"
 ZAPRET_VER="72.20260307"
 JOBS_DIR="/tmp/zapret-manager-luci"
 ZM_STATE_DIR="/opt/zapret-manager-luci/state"
@@ -2867,7 +2867,7 @@ _z2_upd_avail() {
 }
 
 ZM_STR_DIR="$ZM_STATE_DIR/str"
-ZM_STR_URL="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files"
+ZM_STR_URL="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files"
 ZM_STR_NAMES="StrV StrDiscord StrGVideo"
 _str_fetch() {
 	local n="$1" f t
@@ -3174,7 +3174,7 @@ tls_clienthello_sochi_park.bin tls_clienthello_steam_chat_com.bin tls_clienthell
 tls_clienthello_teamspeak_com.bin tls_clienthello_www_sferum_ru.bin tls_clienthello_www_google_com_2.bin"
 
 ZAPRET_FAKE_RAW="${GH_MAIN}/bol-van/zapret/raw/refs/heads/master/files/fake"
-ZM_FAKE_RAW="${GH_MAIN}/StressOzz/Zapret-Manager/raw/refs/heads/main/files"
+ZM_FAKE_RAW="${GH_MAIN}/moseszz007/Zapret-Manager/raw/refs/heads/main/files"
 FAKE_FAIL="$JOBS_DIR/fake_fail"
 _fake_missing() {
 	local f d=/opt/zapret/files/fake
@@ -5428,7 +5428,7 @@ zm_update_status() {
 
 ZM_CL_FILE="/opt/zapret-manager-luci/CHANGELOG.md"
 ZM_CL_PENDING="$ZM_STATE_DIR/cl.pending"
-ZM_CL_URLS="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/CHANGELOG.md https://cdn.jsdelivr.net/gh/StressOzz/Zapret-Manager@main/CHANGELOG.md"
+ZM_CL_URLS="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/CHANGELOG.md https://cdn.jsdelivr.net/gh/moseszz007/Zapret-Manager@main/CHANGELOG.md"
 
 _zm_cl_get() {
 	local out="$1" u
@@ -22432,9 +22432,9 @@ _z2_core_install() {
 	else
 		echo "   ! стратегию скачать не удалось — осталась та, что положил пакет"
 	fi
-	_z2_fetch_missing /opt/zapret2/ipset/zapret_hosts_discord.txt "${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/Zapret2/zapret_hosts_discord.txt" || true
+	_z2_fetch_missing /opt/zapret2/ipset/zapret_hosts_discord.txt "${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/Zapret2/zapret_hosts_discord.txt" || true
 	_z2_exclude_refresh || true
-	_z2_fetch_missing /opt/zapret2/init.d/openwrt/custom.d/50-discord_media.sh "${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/Zapret2/50-discord_media.sh" || true
+	_z2_fetch_missing /opt/zapret2/init.d/openwrt/custom.d/50-discord_media.sh "${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/Zapret2/50-discord_media.sh" || true
 
 	if [ "$boot" = 0 ]; then
 		_z2_svc disable >/dev/null 2>&1
@@ -22516,7 +22516,7 @@ do_remove_zapret2() {
 }
 
 Z2_CONF=/etc/config/zapret2
-Z2_DEF_URL="https://raw.githubusercontent.com/StressOzz/Zapret-Manager/refs/heads/main/files/Zapret2/zapret2"
+Z2_DEF_URL="https://raw.githubusercontent.com/moseszz007/Zapret-Manager/refs/heads/main/files/Zapret2/zapret2"
 
 # Zapret Manager: /opt/zapret2/init.d/openwrt/custom.d/50-wssize.sh is described in
 # mod/fs2.sh, which is NOT loaded on the zapret.mod paths (config restore / upload).
@@ -22910,7 +22910,7 @@ _z2_blob_url() {
 		Flowseal) echo "https://github.com/Flowseal/zapret-discord-youtube/raw/refs/heads/main/bin" ;;
 		zapret) echo "https://github.com/bol-van/zapret/raw/refs/heads/master/files/fake" ;;
 		zapret2) echo "https://github.com/bol-van/zapret2/raw/refs/heads/master/files/fake" ;;
-		ZM) echo "https://github.com/StressOzz/Zapret-Manager/raw/refs/heads/main/files" ;;
+		ZM) echo "https://github.com/moseszz007/Zapret-Manager/raw/refs/heads/main/files" ;;
 	esac
 }
 
@@ -25265,7 +25265,7 @@ FS2_SNAP="$FS2_DIR/z2.snapshot"
 FS2_TAB="$(printf '\t')"
 FS2_FAKE="${FS2_FAKE:-/opt/zapret2/files/fake}"
 FS2_IPSET="${FS2_IPSET:-/opt/zapret2/ipset}"
-FS2_DEF_URL="https://raw.githubusercontent.com/StressOzz/Zapret-Manager/refs/heads/main/files/Zapret2/zapret2"
+FS2_DEF_URL="https://raw.githubusercontent.com/moseszz007/Zapret-Manager/refs/heads/main/files/Zapret2/zapret2"
 FS2_ALISTS="https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/main/lists"
 FS2_REPO="Flowseal/zapret-discord-youtube"
 FS2_BRANCH="main"
@@ -27943,7 +27943,7 @@ _test_prepare_urls() {
 		"forum.ru-board.com|https://forum.ru-board.com" \
 		"play.google.com|https://play.google.com" \
 		"downloads.openwrt.org|https://downloads.openwrt.org" \
-		"githubusercontent.com|https://raw.githubusercontent.com/StressOzz/Zapret-Manager/refs/heads/main/Zapret-Manager.sh" \
+		"githubusercontent.com|https://raw.githubusercontent.com/moseszz007/Zapret-Manager/refs/heads/main/Zapret-Manager.sh" \
 		>> "$out"
 	curl -fsSL --connect-timeout 8 --max-time 15 "$TEST_DOMAINS_JSON" 2>/dev/null \
 		| sed -n 's/.*"id":[[:space:]]*"\([^"]*\)".*"host":[[:space:]]*"\([^"]*\)".*/\1|\2/p' >> "$out"
@@ -50220,7 +50220,7 @@ function flagFont() {
 	document.head.appendChild(s);
 }
 
-var CL_HISTORY = 'https://github.com/StressOzz/Zapret-Manager/blob/main/CHANGELOG.md';
+var CL_HISTORY = 'https://github.com/moseszz007/Zapret-Manager/blob/main/CHANGELOG.md';
 var CL_KINDS = { '➕': [ 'new', 'Новое' ], '⚡': [ 'imp', 'Улучшено' ], '🐞': [ 'fix', 'Исправлено' ], '🗑': [ 'del', 'Убрано' ] };
 function clParse(text) {
 	var secs = [], cur = null;
@@ -86507,7 +86507,7 @@ ZMW_IP="$(/opt/zapret-manager-luci/backend.sh lan_ip 2>/dev/null || true)"
 for _zm_c in "zms Zapret-Manager.sh" "zmw ZapretManager_LuCI.sh"; do
 	cat > "/usr/bin/${_zm_c%% *}" <<ZM_GET_EOF
 #!/bin/sh
-u="https://raw.githubusercontent.com/StressOzz/Zapret-Manager/main/${_zm_c#* }"
+u="https://raw.githubusercontent.com/moseszz007/Zapret-Manager/main/${_zm_c#* }"
 ZM_GET_EOF
 	cat >> "/usr/bin/${_zm_c%% *}" <<'ZM_GET_EOF'
 t="/tmp/zm-get.$$.sh"

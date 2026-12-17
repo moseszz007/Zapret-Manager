@@ -23,4 +23,15 @@ jobs:
           git remote add upstream https://github.com/StressOzz/Zapret-Manager.git
           git fetch upstream main
           git merge --no-edit upstream/main
+
+      - name: Point install links to fork
+        run: |
+          for f in readme.md readme_ssh.md Zapret-Manager.sh ZapretManager_LuCI.sh ZapretManager_Select.sh files/proxy_zms.sh files/Mixomo/mixomo_openwrt_install.sh; do
+            [ -f "$f" ] || continue
+            awk '!/\/releases\// { gsub(/StressOzz\/Zapret-Manager/, "moseszz007/Zapret-Manager") } { print }' "$f" > "$f.fork" && mv "$f.fork" "$f"
+          done
+          if ! git diff --quiet; then
+            git add -A
+            git commit -m "Point install/update links to fork"
+          fi
           git push origin HEAD:main
