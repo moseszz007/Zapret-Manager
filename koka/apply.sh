@@ -67,4 +67,9 @@ fi
 rm -f /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache
 
+# --- 3. WRT Remote: подбор и тест стратегий Zapret2 в панели -----------------
+if [ -f "$DIR/z2-tools/install.sh" ]; then
+	sh "$DIR/z2-tools/install.sh" || echo "Koka: z2-tools завершились с ошибкой" >&2
+fi
+
 echo "Koka: Zapret Manager переведён в LuCI-режим, веб-панель удалена."
