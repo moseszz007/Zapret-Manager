@@ -72,4 +72,9 @@ if [ -f "$DIR/z2-tools/install.sh" ]; then
 	sh "$DIR/z2-tools/install.sh" || echo "Koka: z2-tools завершились с ошибкой" >&2
 fi
 
+# --- 4. Zapret2 после перезагрузки (PPPoE): ждать WAN, hotplug reload_ifsets ---
+if [ -f "$DIR/z2-tools/zapret2-bootfix.sh" ]; then
+	sh "$DIR/z2-tools/zapret2-bootfix.sh" || echo "Koka: zapret2-bootfix завершился с ошибкой" >&2
+fi
+
 echo "Koka: Zapret Manager переведён в LuCI-режим, веб-панель удалена."

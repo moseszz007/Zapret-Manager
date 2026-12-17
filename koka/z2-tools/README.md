@@ -45,6 +45,11 @@ ssh root@192.168.1.1 'sh /tmp/z2-tools/install.sh && rm -rf /tmp/z2-tools'
   сохраняет в `/root/wrt-z2f-backup`).
 - `z2f-mod.sh`, `z2f-rpc.js`, `z2f-card.js` — подбор через zapret2-finder.
 - `z2t-mod.sh`, `z2t-rpc.js`, `z2t-card.js`, `z2t-worker.sh` — тест стратегий.
+- `zapret2-bootfix.sh` — фикс запуска Zapret2 после перезагрузки роутера с PPPoE:
+  `boot()` ждёт default route, в init добавлена команда `reload_ifsets`, ставится
+  hotplug `/etc/hotplug.d/iface/90-zapret2` (обновляет nft-сет `wanif` при
+  ifup/ifdown WAN). Без него после ребута Zapret2 «запущен», но nft-сеть `wanif`
+  пуст и обход не работает. `koka/apply.sh` запускает его автоматически.
 
 ## Обновления Zapret Manager
 
