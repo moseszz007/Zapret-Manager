@@ -23,30 +23,44 @@
 
 `apply.sh` перенаправляет проверку и загрузку обновлений панели с оригинала на
 этот форк: в `/opt/zapret-manager-luci` адреса `StressOzz/Zapret-Manager`
-заменяются на `moseszz007/Zapret-Manager`. После обновления самой панели
-(она перезаписывает свои файлы) запусти `apply.sh` ещё раз — он вернёт и
-перенаправление, и LuCI-режим без веб-панели.
+заменяются на `moseszz007/Zapret-Manager`. Туда же переводятся обёртки
+`/usr/bin/zmw`, `/usr/bin/zms`, `/usr/bin/zmsA`, rpcd-скрипт и LuCI-страницы
+(ссылки на `/releases/` не трогаются — релизов в форке нет).
+
+Встроенное самообновление панели перезаписывает `backend.sh`, `mod/*.sh`,
+rpcd-скрипт и LuCI-страницы (в том числе `style.css`), поэтому после него
+Koka-слой, карточки Zapret2 и ссылки на форк пропадают. `install.sh` ставит
+cron-сторож `/root/koka/guard.sh` (каждые 5 минут): он замечает подмену
+`backend.sh` (сравнение md5 + маркеры правок) и сам заново запускает
+`apply.sh`, возвращая слой. Само обновление при этом уже идёт с форка, потому
+что `ZM_SCRIPT_URL` в установленном `backend.sh` переведён на него.
 
 ## Установка
 
-1. Поставить Zapret Manager штатным установщиком upstream.
-2. Наложить Koka-слой:
+1. Поставить Zapret Manager (из форка: `readme.md` → установка, или
+   `Start_setup_OpenWrt.sh` → Zapret Manager — они качают установщик из
+   `moseszz007/Zapret-Manager`).
+2. Поставить Koka-слой вместе со сторожем:
 
 ```sh
-sh /root/Zapret-Manager/koka/apply.sh
+sh /root/Zapret-Manager/koka/install.sh
 ```
 
-Скрипт идемпотентен. После обновления Zapret Manager (если он перезаписал
-`style.css`) достаточно запустить `apply.sh` ещё раз.
+(если каталог репозитория уже в `/root/koka` — `sh /root/koka/install.sh`).
+Скрипт идемпотентен: копирует слой в `/root/koka`, применяет `apply.sh`,
+добавляет строку `# koka-zm-guard` в `/etc/crontabs/root` и перезапускает cron.
 
 ## Структура
 
 ```
 koka/
   apply.sh              установка слоя на роутер
+  guard.sh              cron-сторож: вернуть слой после самообновления панели
+  install.sh            установка в /root/koka + cron-сторож + apply.sh
   luci/zapret-koka.css  оформление LuCI-страниц под Koka
+  z2-tools/             подбор/тест стратегий Zapret2, автофикс запуска после ребута
 .github/workflows/
-  sync-upstream.yml     ежедневный merge upstream → наш main
+  sync-upstream.yml     ежедневный merge upstream → наш main + ссылки на форк
 ```
 
 ## Обновление форка

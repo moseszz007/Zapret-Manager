@@ -31,12 +31,25 @@ if [ "${RESTART_UHTTPD:-0}" = 1 ]; then
 fi
 
 # --- 1b. Обновления панели — с нашего форка, а не с оригинала --------------
+# После self-update из upstream в установленных файлах снова оказываются
+# ссылки StressOzz/Zapret-Manager. Переводим их на форк: и ZM_SCRIPT_URL
+# (по нему панель скачивает обновление), и обёртки zms/zmw, и LuCI-страницы.
 ZM_DIR=/opt/zapret-manager-luci
 if [ -d "$ZM_DIR" ]; then
 	for f in $(grep -rl 'StressOzz/Zapret-Manager' "$ZM_DIR" 2>/dev/null); do
 		sed -i 's#StressOzz/Zapret-Manager#moseszz007/Zapret-Manager#g' "$f"
 	done
 fi
+for f in /usr/bin/zms /usr/bin/zmsA /usr/bin/zmw /usr/libexec/rpcd/zapret-manager; do
+	[ -f "$f" ] && grep -q 'StressOzz/Zapret-Manager' "$f" 2>/dev/null &&
+		sed -i 's#StressOzz/Zapret-Manager#moseszz007/Zapret-Manager#g' "$f"
+done
+# Страницы LuCI: ссылки на релизы (/releases/) не трогаем — в форке их нет.
+for f in /www/luci-static/resources/view/zapret-manager/*.js; do
+	[ -f "$f" ] && grep -q 'StressOzz/Zapret-Manager' "$f" 2>/dev/null || continue
+	awk '!/\/releases\// { gsub(/StressOzz\/Zapret-Manager/, "moseszz007/Zapret-Manager") } { print }' \
+		"$f" > "$f.koka.tmp" && mv -f "$f.koka.tmp" "$f"
+done
 
 # --- 2. Koka-оформление LuCI ---------------------------------------------
 [ -f "$DIR/luci/zapret-koka.css" ] || {
