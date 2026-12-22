@@ -89490,10 +89490,10 @@ if [ -z "${ZM_INST_MODE:-}" ] || [ "${ZM_INST_MODE:-}" = flash ]; then
 REPO="moseszz007/Zapret-Manager"
 BRANCH="main"
 D=/tmp/koka-layer-src
-RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
-JSD="https://cdn.jsdelivr.net/gh/$REPO@$BRANCH"
-GHP="https://gh-proxy.org/https://raw.githubusercontent.com/$REPO/$BRANCH"
-GHF="https://ghfast.top/https://raw.githubusercontent.com/$REPO/$BRANCH"
+RAW="https://raw.githubusercontent.com/$REPO/$BRANCH/koka"
+JSD="https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/koka"
+GHP="https://gh-proxy.org/https://raw.githubusercontent.com/$REPO/$BRANCH/koka"
+GHF="https://ghfast.top/https://raw.githubusercontent.com/$REPO/$BRANCH/koka"
 FILES="
 apply.sh
 guard.sh
