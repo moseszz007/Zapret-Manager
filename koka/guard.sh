@@ -33,6 +33,9 @@ old=""
 grep -q 'z2t_' "$B" 2>/dev/null || need=1
 grep -q 'z2t_' /opt/zapret-manager-luci/mod/zapret.sh 2>/dev/null || need=1
 # Ссылки обновления должны вести на форк.
+# Koka: DNS Proxy на AdGuard dnsproxy (модуль doh, правки backend, страница).
+grep -q 'KOKA_DOH_MOD_BEGIN' /opt/zapret-manager-luci/mod/doh.sh 2>/dev/null || need=1
+grep -q 'KOKA_DOH_BEGIN' "$B" 2>/dev/null || need=1
 grep -q 'StressOzz/Zapret-Manager' "$B" 2>/dev/null && need=1
 
 [ "$need" = 1 ] || exit 0

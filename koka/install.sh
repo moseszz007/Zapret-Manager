@@ -17,9 +17,10 @@ DST=/root/koka
 if [ "$SRC" != "$DST" ]; then
 	mkdir -p "$DST"
 	cp -f "$SRC/apply.sh" "$SRC/guard.sh" "$SRC/install.sh" "$DST/"
-	rm -rf "$DST/luci" "$DST/z2-tools"
+	rm -rf "$DST/luci" "$DST/z2-tools" "$DST/doh"
 	cp -R "$SRC/luci" "$DST/luci"
 	cp -R "$SRC/z2-tools" "$DST/z2-tools"
+	cp -R "$SRC/doh" "$DST/doh"
 fi
 chmod 755 "$DST/apply.sh" "$DST/guard.sh" "$DST/install.sh"
 

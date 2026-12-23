@@ -90,4 +90,9 @@ if [ -f "$DIR/z2-tools/zapret2-bootfix.sh" ]; then
 	sh "$DIR/z2-tools/zapret2-bootfix.sh" || echo "Koka: zapret2-bootfix завершился с ошибкой" >&2
 fi
 
+# --- 5. DNS Proxy на AdGuard dnsproxy вместо https-dns-proxy ----------------
+if [ -f "$DIR/doh/patch-doh.sh" ]; then
+	sh "$DIR/doh/patch-doh.sh" "$DEST" || echo "Koka: DoH-патч завершился с ошибкой" >&2
+fi
+
 echo "Koka: Zapret Manager переведён в LuCI-режим, веб-панель удалена."

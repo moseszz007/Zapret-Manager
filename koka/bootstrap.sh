@@ -37,6 +37,11 @@ z2-tools/z2t-card.js
 z2-tools/z2t-worker.sh
 z2-tools/z2-bootfix.sh
 z2-tools/zapret2-bootfix.sh
+doh/patch-doh.sh
+doh/mod-override.sh
+doh/backend-override.sh
+doh/dnsproxy.conf
+doh/doh.js
 "
 
 fetch() {   # <url> <out>
@@ -54,7 +59,7 @@ fetch() {   # <url> <out>
 
 get_layer() {
 	rm -rf "$D"
-	mkdir -p "$D/koka/luci" "$D/koka/z2-tools" || return 1
+	mkdir -p "$D/koka/luci" "$D/koka/z2-tools" "$D/koka/doh" || return 1
 	for rel in $FILES; do
 		ok=0
 		for u in "$RAW/$rel" "$JSD/$rel" "$GHP/$rel" "$GHF/$rel"; do
