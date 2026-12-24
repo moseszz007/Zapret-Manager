@@ -16,7 +16,7 @@ BK=/root/wrt-z2f-backup
 for f in "$BE" "$MOD" "$RPCD" "$ACL" "$JS"; do
 	[ -f "$f" ] || { echo "!! нет файла $f — Zapret Manager не установлен?"; exit 1; }
 done
-for f in z2f-mod.sh z2f-rpc.js z2f-card.js z2t-mod.sh z2t-rpc.js z2t-card.js z2t-worker.sh z2-bootfix.sh; do
+for f in z2f-mod.sh z2f-rpc.js z2f-card.js z2t-mod.sh z2t-rpc.js z2t-card.js z2t-worker.sh fs2t-mod.sh fs2t-rpc.js fs2t-card.js fs2t-worker.sh z2-bootfix.sh; do
 	[ -f "$SRC/$f" ] || { echo "!! нет файла $SRC/$f"; exit 1; }
 done
 
@@ -28,14 +28,15 @@ backup() {
 	[ -f "$BK/$n" ] || cp -f "$1" "$BK/$n"
 }
 
-# 1. mod/zapret.sh: функции z2f_* и z2t_* (блоки в конце файла; обновляем целиком)
+# 1. mod/zapret.sh: функции z2f_* / z2t_* / fs2t_* (блоки в конце файла; обновляем целиком)
 backup "$MOD"
-if grep -q "^# WRT-Remote z2f\|^# WRT-Remote z2t" "$MOD"; then
-	awk '/^# WRT-Remote z2f|^# WRT-Remote z2t/ { exit } { print }' "$MOD" > "$T" && mv "$T" "$MOD" || ERR=1
+if grep -q "^# WRT-Remote z2f\|^# WRT-Remote z2t\|^# WRT-Remote fs2t" "$MOD"; then
+	awk '/^# WRT-Remote z2f|^# WRT-Remote z2t|^# WRT-Remote fs2t/ { exit } { print }' "$MOD" > "$T" && mv "$T" "$MOD" || ERR=1
 fi
 cat "$SRC/z2f-mod.sh" >> "$MOD" || ERR=1
 cat "$SRC/z2t-mod.sh" >> "$MOD" || ERR=1
-echo "· mod/zapret.sh: функции z2f/z2t обновлены"
+cat "$SRC/fs2t-mod.sh" >> "$MOD" || ERR=1
+echo "· mod/zapret.sh: функции z2f/z2t/fs2t обновлены"
 
 # 1b. Автофикс запуска Zapret2 после установки/обновления через Zapret Manager:
 #     после _do_install_zapret2_core вызываем z2-bootfix.sh (ждёт WAN в boot,
@@ -351,6 +352,142 @@ else
 	echo "· zapret2.js: карточка теста уже подключена"
 fi
 
+# 4c. fs2t: подбор стратегий Flowseal 2.0 (без категорий)
+cp -f "$SRC/fs2t-worker.sh" /opt/zapret-manager-luci/fs2t-worker.sh || ERR=1
+chmod 755 /opt/zapret-manager-luci/fs2t-worker.sh 2>/dev/null
+echo "· fs2t-worker.sh установлен"
+if ! grep -q "fs2t_status() { _zmL zapret" "$BE"; then
+	backup "$BE"
+	awk '
+		{ print }
+		index($0, "z2t_clear() { _zmL zapret && z2t_clear \"$@\"; }") == 1 && !d {
+			print "fs2t_status() { _zmL zapret && fs2t_status \"$@\"; }"
+			print "fs2t_start() { _zmL zapret && fs2t_start \"$@\"; }"
+			print "fs2t_stop() { _zmL zapret && fs2t_stop \"$@\"; }"
+			print "fs2t_apply() { _zmL zapret && fs2t_apply \"$@\"; }"
+			print "fs2t_clear() { _zmL zapret && fs2t_clear \"$@\"; }"
+			d = 1
+		}
+	' "$BE" > "$T" && mv "$T" "$BE" || ERR=1
+	echo "· backend.sh: fs2t-обёртки добавлены"
+fi
+if ! grep -q "fs2t_status)" "$BE"; then
+	backup "$BE"
+	awk '
+		{ print }
+		/^[ \t]*z2t_clear\)[ \t]+z2t_clear/ && !d {
+			print "\tfs2t_status)                                     fs2t_status ;;"
+			print "\tfs2t_start)                                      fs2t_start ;;"
+			print "\tfs2t_stop)                                       fs2t_stop ;;"
+			print "\tfs2t_apply)                                      fs2t_apply \"$1\" ;;"
+			print "\tfs2t_clear)                                      fs2t_clear ;;"
+			d = 1
+		}
+	' "$BE" > "$T" && mv "$T" "$BE" || ERR=1
+	echo "· backend.sh: fs2t-маршруты добавлены"
+fi
+if ! grep -q '"fs2t_status"' "$RPCD"; then
+	backup "$RPCD"
+	awk '
+		{ print }
+		/json_add_object "z2t_clear"/ && !d {
+			print "\tjson_add_object \"fs2t_status\";                  json_close_object"
+			print "\tjson_add_object \"fs2t_start\";                   json_close_object"
+			print "\tjson_add_object \"fs2t_stop\";                    json_close_object"
+			print "\tjson_add_object \"fs2t_apply\";                   json_add_string \"path\" \"string\"; json_close_object"
+			print "\tjson_add_object \"fs2t_clear\";                   json_close_object"
+			d = 1
+		}
+	' "$RPCD" > "$T" && mv "$T" "$RPCD" || ERR=1
+	echo "· rpcd: fs2t-методы в списке"
+fi
+if ! grep -q "fs2t_status)" "$RPCD"; then
+	backup "$RPCD"
+	awk '
+		{ print }
+		/^[ \t]*z2t_clear\)[ \t]+/ && !d {
+			print "\t\tfs2t_status)             \"$BACKEND\" fs2t_status ;;"
+			print "\t\tfs2t_start)              \"$BACKEND\" fs2t_start ;;"
+			print "\t\tfs2t_stop)               \"$BACKEND\" fs2t_stop ;;"
+			print "\t\tfs2t_apply)              json_get_var path path; \"$BACKEND\" fs2t_apply \"$path\" ;;"
+			print "\t\tfs2t_clear)              \"$BACKEND\" fs2t_clear ;;"
+			d = 1
+		}
+	' "$RPCD" > "$T" && mv "$T" "$RPCD" || ERR=1
+	echo "· rpcd: fs2t-диспетчер добавлен"
+fi
+if ! grep -q '"fs2t_status"' "$ACL"; then
+	backup "$ACL"
+	awk '
+		{ print }
+		/"z2t_status",/ && !r {
+			print "\t\t\t\t\t\"fs2t_status\","
+			r = 1
+		}
+		/"z2t_clear",/ && !w {
+			print "\t\t\t\t\t\"fs2t_start\","
+			print "\t\t\t\t\t\"fs2t_stop\","
+			print "\t\t\t\t\t\"fs2t_apply\","
+			print "\t\t\t\t\t\"fs2t_clear\","
+			w = 1
+		}
+	' "$ACL" > "$T" && mv "$T" "$ACL" || ERR=1
+	echo "· ACL: fs2t-методы добавлены"
+fi
+
+# 5e. JS: rpc/card для fs2t
+if ! grep -q "var fs2tStatus = rpc.declare" "$JS"; then
+	backup "$JS"
+	awk -v F="$SRC/fs2t-rpc.js" '
+		/var z2tClear = rpc\.declare/ && !d {
+			print
+			while ((getline l < F) > 0) print l
+			close(F)
+			d = 1
+			next
+		}
+		{ print }
+	' "$JS" > "$T" && mv "$T" "$JS" || ERR=1
+	echo "· zapret2.js: fs2t rpc-объявления добавлены"
+fi
+backup "$JS"
+awk -v F="$SRC/fs2t-card.js" '
+	/\/\* WRT-Remote fs2t: подбор стратегий Flowseal 2.0/ { skip = 1; next }
+	/^\t\tfunction renderCards\(d\) \{/ {
+		if (skip || !d2) {
+			while ((getline l < F) > 0) print l
+			close(F)
+			skip = 0
+			d2 = 1
+		}
+		print
+		next
+	}
+	skip { next }
+	{ print }
+' "$JS" > "$T" && mv "$T" "$JS" || ERR=1
+echo "· zapret2.js: fs2t-карточка добавлена"
+if ! grep -q "view\.fs2TestCard" "$JS"; then
+	awk '
+		{ print }
+		/if \(!view\.z2TestCard\) view\.z2TestCard = z2StrategyTestCard\(view\);/ && !a {
+			print "\t\t\t\tif (!view.fs2TestCard) view.fs2TestCard = fs2StrategyTestCard(view);"
+			a = 1
+		}
+		/z2PanelBox\.appendChild\(view\.z2TestCard\);/ && !b {
+			print "\t\t\t\tz2PanelBox.appendChild(view.fs2TestCard);"
+			b = 1
+		}
+		/if \(view\.z2TestLoad\) view\.z2TestLoad\(\);/ && !c {
+			print "\t\t\t\t\tif (view.fs2tLoad) view.fs2tLoad();"
+			c = 1
+		}
+	' "$JS" > "$T" && mv "$T" "$JS" || ERR=1
+	echo "· zapret2.js: fs2t-карточка подключена"
+else
+	echo "· zapret2.js: fs2t-карточка уже подключена"
+fi
+
 rm -f "$T"
 chmod 755 "$BE" "$RPCD" 2>/dev/null
 chmod 644 "$ACL" "$JS" 2>/dev/null
@@ -373,6 +510,11 @@ grep -q "z2t_status() { _zmL zapret" "$BE" || { echo "!! нет z2t-обёрто
 grep -q "z2t_start)" "$RPCD" || { echo "!! нет z2t-диспетчера в rpcd"; fail=1; }
 grep -q '"z2t_apply"' "$ACL" || { echo "!! нет z2t ACL"; fail=1; }
 [ -x /opt/zapret-manager-luci/z2t-worker.sh ] || { echo "!! нет z2t-worker.sh"; fail=1; }
+grep -q "fs2t_status" "$MOD" || { echo "!! нет fs2t-функций в mod/zapret.sh"; fail=1; }
+grep -q "fs2t_status() { _zmL zapret" "$BE" || { echo "!! нет fs2t-обёрток в backend.sh"; fail=1; }
+grep -q "fs2t_start)" "$RPCD" || { echo "!! нет fs2t-диспетчера в rpcd"; fail=1; }
+grep -q '"fs2t_apply"' "$ACL" || { echo "!! нет fs2t ACL"; fail=1; }
+[ -x /opt/zapret-manager-luci/fs2t-worker.sh ] || { echo "!! нет fs2t-worker.sh"; fail=1; }
 grep -q "z2-bootfix.sh" "$MOD" || { echo "!! нет автофикса запуска Zapret2 в mod/zapret.sh"; fail=1; }
 [ -x /opt/zapret-manager-luci/z2-bootfix.sh ] || { echo "!! нет z2-bootfix.sh"; fail=1; }
 [ "$ERR" = 0 ] || fail=1
@@ -387,7 +529,7 @@ rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache* 2>/dev/null
 sleep 1
 echo "· rpcd перезапущен"
 echo "— проверка метода —"
-ubus -v list zapret-manager 2>/dev/null | grep -E 'z2[ft]_' || echo "!! методы не видны в ubus"
+ubus -v list zapret-manager 2>/dev/null | grep -E 'z2[ft]_|fs2t_' || echo "!! методы не видны в ubus"
 echo "— статус —"
 ubus call zapret-manager z2f_status 2>&1 | head -c 600
 echo
