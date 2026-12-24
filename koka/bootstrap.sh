@@ -35,6 +35,10 @@ z2-tools/z2t-mod.sh
 z2-tools/z2t-rpc.js
 z2-tools/z2t-card.js
 z2-tools/z2t-worker.sh
+z2-tools/fs2t-mod.sh
+z2-tools/fs2t-rpc.js
+z2-tools/fs2t-card.js
+z2-tools/fs2t-worker.sh
 z2-tools/z2-bootfix.sh
 z2-tools/zapret2-bootfix.sh
 doh/patch-doh.sh
