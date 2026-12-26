@@ -48,5 +48,6 @@ awk '
 	printf '\tfi\n'
 	printf '\trm -f "$_koka_b"\n'
 	printf 'fi\n'
+	printf '# Web UI: Koka Zapret Manager\n'
 	printf '# <<< KOKA_LAYER_END\n'
 } >> ZapretManager_LuCI.sh
