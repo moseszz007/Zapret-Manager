@@ -69,12 +69,24 @@ if ! grep -q 'koka\.css' "$DEST/style.css"; then
 		rm -f "$DEST/style.css.koka.tmp"
 		echo "Koka: не удалось подключить koka.css к style.css" >&2
 	fi
+fi
 
-	# Сбрасываем кэш CSS менеджера: он подставляет ?v=<первая строка build.txt>.
-	BT=/www/luci-static/resources/zapret-manager/build.txt
-	if [ -f "$BT" ]; then
-		{ date +%s; tail -n +2 "$BT"; } > "$BT.koka.tmp" && mv -f "$BT.koka.tmp" "$BT"
-	fi
+# Сбрасываем кэш менеджера и держим build.txt и ZM_BUILD в common.js
+# синхронными. Если обновить только build.txt, cacheGuard в common.js
+# видит рассинхрон и перезагружает страницу дважды при каждом открытии.
+BT=/www/luci-static/resources/zapret-manager/build.txt
+if [ -f "$BT" ]; then
+	new="$(date +%s)"
+	{ echo "$new"; tail -n +2 "$BT"; } > "$BT.koka.tmp" && mv -f "$BT.koka.tmp" "$BT"
+	for f in /www/luci-static/resources/zapret-manager/common.js \
+		/www/luci-static/resources/bytetube/common.js; do
+		[ -f "$f" ] || continue
+		sed -i \
+			-e "s/__ZM_BUILD__/$new/g" \
+			-e "s/var ZM_BUILD = '[0-9]*'/var ZM_BUILD = '$new'/" \
+			-e "s/test('[0-9]*') ? '?v=[0-9]*'/test('$new') ? '?v=$new'/" \
+			"$f"
+	done
 fi
 
 rm -f /tmp/luci-indexcache.*
