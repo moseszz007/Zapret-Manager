@@ -27725,7 +27725,7 @@ z2_list_restore() {
 		youtube)      src=list-google.txt ;;
 		# В Flowseal нет lists/list-discord.txt (404): берём готовый список Discord
 		# из нашего репозитория — тем же файлом, что ставит установщик Zapret2.
-		discord)      url="${GH_RAW}/StressOzz/Zapret-Manager/refs/heads/main/files/Zapret2/zapret_hosts_discord.txt" ;;
+		discord)      url="${GH_RAW}/moseszz007/Zapret-Manager/refs/heads/main/files/Zapret2/zapret_hosts_discord.txt" ;;
 		*) echo '{"error":"для этого списка исходного файла нет"}'; return 1 ;;
 	esac
 	if [ -z "$url" ]; then
